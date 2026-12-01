@@ -4,26 +4,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Учёт кружков</title>
+<title>Учёт кружков 2.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#20283a}
 header{background:#263b68;color:white;padding:23px 18px}
 header h1{margin:0;font-size:25px}
 header p{margin:7px 0 0;color:#dce5ff}
-main{max-width:750px;margin:auto;padding:17px}
+main{max-width:800px;margin:auto;padding:17px}
 .card{background:white;padding:17px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 9px #0000000c}
 h2{font-size:19px;margin:0 0 15px}
-input,button{font-size:16px;border-radius:9px;padding:12px}
-input{border:1px solid #d5dbe5;width:100%;margin-bottom:10px}
-button{border:0;background:#3159a5;color:white;cursor:pointer}
+input,button,select{font-size:15px;border-radius:9px;padding:12px}
+input,select{border:1px solid #d5dbe5;width:100%;margin-bottom:10px;background:white}
+button{border:0;background:#3159a5;color:white;cursor:pointer;margin:3px}
 button:active{opacity:.8}
 .add{width:100%;font-weight:bold}
 .group{padding:14px;border:1px solid #e1e5ed;border-radius:12px;margin:10px 0}
-.group-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .group-head strong{font-size:17px}
 .small{padding:8px 11px;font-size:13px}
 .delete{background:#e8edf5;color:#39465c}
+.green{background:#16834d}
+.gray{background:#596579}
 .child{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding:11px 0}
 .child label{flex:1}
 .child input{width:20px;margin:0}
@@ -35,16 +37,26 @@ button:active{opacity:.8}
 .stat{background:#edf2fc;padding:13px;border-radius:10px;flex:1;min-width:100px}
 .stat strong{display:block;font-size:23px;color:#3159a5;margin-top:5px}
 .empty{text-align:center;color:#8a93a3;padding:20px}
+.tools{display:flex;flex-wrap:wrap;gap:5px}
+.tools button{flex:1;min-width:125px}
 footer{text-align:center;color:#929bad;font-size:12px;padding:20px}
+@media print{
+header,.no-print,footer{display:none!important}
+body{background:white}
+main{max-width:none;padding:0}
+.card{box-shadow:none;border:0}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h1>📚 Учёт кружков</h1>
-<p>Группы, дети и посещаемость</p>
+<p>Группы, дети и посещаемость · Версия 2.0</p>
 </header>
 
 <main>
+
 <section class="card">
 <h2>📊 Общая статистика</h2>
 <div class="stats">
@@ -54,26 +66,42 @@ footer{text-align:center;color:#929bad;font-size:12px;padding:20px}
 </div>
 </section>
 
-<section class="card">
+<section class="card no-print">
 <h2>➕ Создать группу</h2>
 <input id="groupName" placeholder="Название группы">
 <button class="add" onclick="addGroup()">Создать группу</button>
 </section>
 
-<section class="card">
+<section class="card no-print">
 <h2>📅 Посещаемость</h2>
 <label class="muted">Дата занятия:</label>
 <input class="date" type="date" id="lessonDate">
-<p class="muted">Выбери дату, чтобы отметить присутствующих детей.</p>
+<p class="muted">Выбери дату для отметки посещаемости.</p>
 </section>
 
 <section class="card">
 <h2>👥 Мои группы</h2>
 <div id="groupsList"></div>
 </section>
+
+<section class="card no-print">
+<h2>📄 Отчёты</h2>
+<p class="muted">Выбери период для формирования отчёта.</p>
+<label>С:</label>
+<input type="date" id="dateFrom">
+<label>По:</label>
+<input type="date" id="dateTo">
+
+<div class="tools">
+<button onclick="exportExcel()">📊 Excel</button>
+<button onclick="exportPDF()">📄 PDF / Печать</button>
+</div>
+<p class="muted">Excel выгружается в формате CSV, который открывается в Excel. Для PDF выбери «Сохранить как PDF» в окне печати.</p>
+</section>
+
 </main>
 
-<footer>Учёт кружков · Версия 1.0</footer>
+<footer>Учёт кружков · Версия 2.0</footer>
 
 <script>
 let groups=JSON.parse(localStorage.getItem('clubGroups')||'[]');
@@ -81,136 +109,299 @@ let groups=JSON.parse(localStorage.getItem('clubGroups')||'[]');
 const $=id=>document.getElementById(id);
 
 function save(){
- localStorage.setItem('clubGroups',JSON.stringify(groups));
- render();
+localStorage.setItem('clubGroups',JSON.stringify(groups));
+render();
 }
 
 function addGroup(){
- let name=$('groupName').value.trim();
- if(!name)return alert('Введите название группы');
- groups.push({id:Date.now(),name,children:[]});
- $('groupName').value='';
- save();
+let name=$('groupName').value.trim();
+if(!name)return alert('Введите название группы');
+
+groups.push({id:Date.now(),name,children:[]});
+$('groupName').value='';
+save();
+}
+
+function editGroup(id){
+let group=groups.find(g=>g.id===id);
+let name=prompt('Новое название группы:',group.name);
+if(name===null)return;
+name=name.trim();
+if(!name)return alert('Название не может быть пустым');
+group.name=name;
+save();
 }
 
 function addChild(id){
- let input=$('childInput'+id);
- let name=input.value.trim();
- if(!name)return alert('Введите имя ребёнка');
- let group=groups.find(g=>g.id===id);
- group.children.push({id:Date.now(),name,attendance:{}});
- save();
+let input=$('childInput'+id);
+let name=input.value.trim();
+if(!name)return alert('Введите имя ребёнка');
+
+let group=groups.find(g=>g.id===id);
+group.children.push({
+id:Date.now(),
+name,
+attendance:{}
+});
+save();
 }
 
 function deleteGroup(id){
- if(!confirm('Удалить группу и весь её список детей?'))return;
- groups=groups.filter(g=>g.id!==id);
- save();
+if(!confirm('Удалить группу и весь её список детей?'))return;
+groups=groups.filter(g=>g.id!==id);
+save();
 }
 
 function deleteChild(gid,cid){
- if(!confirm('Удалить этого ребёнка?'))return;
- let group=groups.find(g=>g.id===gid);
- group.children=group.children.filter(c=>c.id!==cid);
- save();
+if(!confirm('Удалить этого ребёнка?'))return;
+let group=groups.find(g=>g.id===gid);
+group.children=group.children.filter(c=>c.id!==cid);
+save();
 }
 
 function mark(gid,cid,checked){
- let group=groups.find(g=>g.id===gid);
- let child=group.children.find(c=>c.id===cid);
- let date=$('lessonDate').value;
- if(!date)return alert('Выберите дату занятия');
- child.attendance[date]=checked;
- save();
+let group=groups.find(g=>g.id===gid);
+let child=group.children.find(c=>c.id===cid);
+let date=$('lessonDate').value;
+if(!date)return alert('Выберите дату занятия');
+child.attendance=child.attendance||{};
+child.attendance[date]=checked;
+save();
+}
+
+function markAll(gid,value){
+let date=$('lessonDate').value;
+if(!date)return alert('Выберите дату занятия');
+
+let group=groups.find(g=>g.id===gid);
+if(!group)return;
+
+group.children.forEach(c=>{
+c.attendance=c.attendance||{};
+c.attendance[date]=value;
+});
+save();
 }
 
 function render(){
- let list=$('groupsList');
- let date=$('lessonDate').value;
- list.innerHTML='';
+let list=$('groupsList');
+let date=$('lessonDate').value;
+list.innerHTML='';
 
- let total=0,visits=0;
- groups.forEach(g=>{
-  total+=g.children.length;
-  g.children.forEach(c=>{
-   visits+=Object.values(c.attendance).filter(Boolean).length;
-  });
+let total=0,visits=0;
 
-  let div=document.createElement('div');
-  div.className='group';
+groups.forEach(g=>{
+g.children=g.children||[];
+total+=g.children.length;
 
-  let head=document.createElement('div');
-  head.className='group-head';
+g.children.forEach(c=>{
+c.attendance=c.attendance||{};
+visits+=Object.values(c.attendance).filter(Boolean).length;
+});
 
-  let title=document.createElement('strong');
-  title.textContent='📁 '+g.name+' ('+g.children.length+')';
+let div=document.createElement('div');
+div.className='group';
 
-  let del=document.createElement('button');
-  del.className='small delete';
-  del.textContent='Удалить группу';
-  del.onclick=()=>deleteGroup(g.id);
+let head=document.createElement('div');
+head.className='group-head';
 
-  head.append(title,del);
-  div.append(head);
+let title=document.createElement('strong');
+title.textContent='📁 '+g.name+' ('+g.children.length+')';
 
-  let input=document.createElement('input');
-  input.id='childInput'+g.id;
-  input.placeholder='Имя ребёнка';
-  input.style.marginTop='13px';
+let edit=document.createElement('button');
+edit.className='small gray no-print';
+edit.textContent='✏️ Изменить';
+edit.onclick=()=>editGroup(g.id);
 
-  let add=document.createElement('button');
-  add.className='add';
-  add.textContent='+ Добавить ребёнка';
-  add.onclick=()=>addChild(g.id);
+let del=document.createElement('button');
+del.className='small delete no-print';
+del.textContent='Удалить группу';
+del.onclick=()=>deleteGroup(g.id);
 
-  div.append(input,add);
+head.append(title,edit,del);
+div.append(head);
 
-  if(g.children.length===0){
-   let empty=document.createElement('p');
-   empty.className='empty';
-   empty.textContent='В этой группе пока нет детей';
-   div.append(empty);
-  }
+let tools=document.createElement('div');
+tools.className='tools no-print';
 
-  g.children.forEach(c=>{
-   let row=document.createElement('div');
-   row.className='child';
+let all=document.createElement('button');
+all.className='small green';
+all.textContent='✓ Все присутствуют';
+all.onclick=()=>markAll(g.id,true);
 
-   let label=document.createElement('label');
-   label.textContent=c.name;
+let none=document.createElement('button');
+none.className='small gray';
+none.textContent='Снять все отметки';
+none.onclick=()=>markAll(g.id,false);
 
-   let check=document.createElement('input');
-   check.type='checkbox';
-   check.checked=!!c.attendance[date];
-   check.onchange=()=>mark(g.id,c.id,check.checked);
+tools.append(all,none);
+div.append(tools);
 
-   let status=document.createElement('span');
-   status.className=check.checked?'present':'absent';
-   status.textContent=check.checked?'Был':'Не был';
+let input=document.createElement('input');
+input.id='childInput'+g.id;
+input.placeholder='Имя ребёнка';
+input.style.marginTop='13px';
 
-   let remove=document.createElement('button');
-   remove.className='small delete';
-   remove.textContent='×';
-   remove.onclick=()=>deleteChild(g.id,c.id);
+let add=document.createElement('button');
+add.className='add no-print';
+add.textContent='+ Добавить ребёнка';
+add.onclick=()=>addChild(g.id);
 
-   row.append(label,check,status,remove);
-   div.append(row);
-  });
+div.append(input,add);
 
-  list.append(div);
- });
+if(g.children.length===0){
+let empty=document.createElement('p');
+empty.className='empty';
+empty.textContent='В этой группе пока нет детей';
+div.append(empty);
+}
 
- if(groups.length===0){
-  list.innerHTML='<div class="empty">Создай первую группу!</div>';
- }
+g.children.forEach(c=>{
+let row=document.createElement('div');
+row.className='child';
 
- $('groupsCount').textContent=groups.length;
- $('childrenCount').textContent=total;
- $('visitsCount').textContent=visits;
+let label=document.createElement('label');
+label.textContent=c.name;
+
+let check=document.createElement('input');
+check.type='checkbox';
+check.checked=!!c.attendance[date];
+check.onchange=()=>mark(g.id,c.id,check.checked);
+
+let status=document.createElement('span');
+status.className=check.checked?'present':'absent';
+status.textContent=check.checked?'Был':'Не был';
+
+let remove=document.createElement('button');
+remove.className='small delete no-print';
+remove.textContent='×';
+remove.onclick=()=>deleteChild(g.id,c.id);
+
+row.append(label,check,status,remove);
+div.append(row);
+});
+
+list.append(div);
+});
+
+if(groups.length===0){
+list.innerHTML='<div class="empty">Создай первую группу!</div>';
+}
+
+$('groupsCount').textContent=groups.length;
+$('childrenCount').textContent=total;
+$('visitsCount').textContent=visits;
+}
+
+function getReport(){
+let from=$('dateFrom').value;
+let to=$('dateTo').value;
+
+if(from&&to&&from>to){
+alert('Начальная дата позже конечной');
+return null;
+}
+
+let rows=[];
+
+groups.forEach(g=>{
+g.children.forEach(c=>{
+c.attendance=c.attendance||{};
+Object.keys(c.attendance).sort().forEach(date=>{
+if((!from||date>=from)&&(!to||date<=to)){
+rows.push({
+group:g.name,
+child:c.name,
+date,
+status:c.attendance[date]?'Присутствовал':'Отсутствовал'
+});
+}
+});
+});
+});
+
+return rows;
+}
+
+function exportExcel(){
+let rows=getReport();
+if(!rows)return;
+if(!rows.length)return alert('За выбранный период записей нет');
+
+let csv='\uFEFFГруппа;Ребёнок;Дата;Посещаемость\n';
+rows.forEach(r=>{
+csv+=[r.group,r.child,r.date,r.status]
+.map(v=>'"'+String(v).replace(/"/g,'""')+'"')
+.join(';')+'\n';
+});
+
+let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
+a.href=url;
+a.download='otchet-kruzhki.csv';
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function exportPDF(){
+let rows=getReport();
+if(!rows)return;
+if(!rows.length)return alert('За выбранный период записей нет');
+
+let w=window.open('','_blank');
+if(!w)return alert('Разреши открытие всплывающих окон');
+
+let table=rows.map(r=>
+'<tr><td>'+escapeHTML(r.group)+'</td><td>'+
+escapeHTML(r.child)+'</td><td>'+
+escapeHTML(r.date)+'</td><td>'+
+escapeHTML(r.status)+'</td></tr>'
+).join('');
+
+w.document.write(`
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Отчёт посещаемости</title>
+<style>
+body{font-family:Arial;padding:20px}
+h2{text-align:center}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #777;padding:8px;text-align:left}
+th{background:#eee}
+</style>
+</head>
+<body>
+<h2>Отчёт посещаемости кружков</h2>
+<p>Период: ${$('dateFrom').value||'Все даты'} — ${$('dateTo').value||'Все даты'}</p>
+<table>
+<thead><tr><th>Группа</th><th>Ребёнок</th><th>Дата</th><th>Посещаемость</th></tr></thead>
+<tbody>${table}</tbody>
+</table>
+<script>window.onload=()=>window.print();<\/script>
+</body>
+</html>
+`);
+w.document.close();
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,ch=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[ch]));
 }
 
 $('lessonDate').value=new Date().toLocaleDateString('en-CA');
+$('dateFrom').value='';
+$('dateTo').value='';
 $('lessonDate').addEventListener('change',render);
+
 render();
 </script>
 </body>
