@@ -2,128 +2,251 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Учёт кружков 3.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учёт кружков</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#20283a}
-header{background:#263b68;color:white;padding:22px 18px}header h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#dce5ff}
-main{max-width:900px;margin:auto;padding:16px}.card{background:white;padding:17px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 9px #0000000c}
-h2{font-size:19px;margin:0 0 14px}input,button,select{font-size:15px;border-radius:9px;padding:11px}
-input,select{border:1px solid #d5dbe5;width:100%;margin-bottom:10px;background:white}button{border:0;background:#3159a5;color:white;cursor:pointer;margin:3px}button:active{opacity:.8}
-.add{width:100%;font-weight:bold}.group{padding:14px;border:1px solid #e1e5ed;border-radius:12px;margin:10px 0}
-.group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.group-head strong{font-size:17px}
-.small{padding:8px 10px;font-size:13px}.delete{background:#e8edf5;color:#39465c}.green{background:#16834d}.gray{background:#596579}.red{background:#b94a48}
-.child{display:flex;align-items:center;gap:8px;border-top:1px solid #eee;padding:10px 0;flex-wrap:wrap}.child-name{flex:1;min-width:130px}
-.child-actions{display:flex;gap:3px;flex-wrap:wrap}.child-actions button{min-width:42px}.chosen{outline:3px solid #f0c44b;outline-offset:1px}
-.muted{color:#788397;font-size:14px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#edf2fc;padding:13px;border-radius:10px;flex:1;min-width:100px}
-.stat strong{display:block;font-size:23px;color:#3159a5;margin-top:5px}.empty{text-align:center;color:#8a93a3;padding:20px}
-.tools{display:flex;flex-wrap:wrap;gap:5px}.tools button{flex:1;min-width:125px}.date{max-width:240px}
-.notice{background:#fff8df;border:1px solid #f1df9b;border-radius:10px;padding:11px;font-size:13px;line-height:1.45}
-footer{text-align:center;color:#929bad;font-size:12px;padding:20px}
-@media print{header,.no-print,footer{display:none!important}body{background:white}main{max-width:none;padding:0}.card{box-shadow:none;border:0}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#20242a}
+header{background:#234b70;color:#fff;padding:18px 16px}header h1{margin:0 0 5px;font-size:23px}header p{margin:0;opacity:.9}
+main{max-width:980px;margin:18px auto;padding:0 12px}.panel{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 9px #0000000c}
+h2{font-size:18px;margin:0 0 13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #cbd2da}
+input,select{background:#fff;min-width:0;flex:1}button{background:#245d8c;color:white;border:0;cursor:pointer;font-weight:600}button.secondary{background:#e8eef4;color:#234b70}button.danger{background:#a83c3c}button:disabled{opacity:.5}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:#eef4f9;border-radius:9px;padding:10px 14px;min-width:105px}.stat b{display:block;font-size:22px}
+.group{border:1px solid #dce2e8;border-radius:10px;margin:10px 0;padding:12px}.group-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.group-head h3{margin:0;font-size:17px}
+.child{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #edf0f3}.child-name{flex:1}.mark{min-width:46px;padding:8px}.mark.present{background:#287b50}.mark.absent{background:#a83c3c}.muted{color:#697582;font-size:13px}.empty{color:#77818c;padding:12px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:14px}.hidden{display:none!important}
+footer{text-align:center;color:#7a8490;font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<header><h1>📚 Учёт кружков</h1><p>Группы, дети и посещаемость · Версия 3.0</p></header>
+<header><h1>📚 Учёт кружков</h1><p>Группы, дети и посещаемость · Версия 4.0</p></header>
 <main>
-<section class="card"><h2>📊 Общая статистика</h2><div class="stats">
-<div class="stat">Группы<strong id="groupsCount">0</strong></div><div class="stat">Дети<strong id="childrenCount">0</strong></div><div class="stat">Посещения «Б»<strong id="visitsCount">0</strong></div><div class="stat">Пропуски «Н»<strong id="missesCount">0</strong></div></div></section>
-<section class="card no-print"><h2>➕ Создать группу</h2><input id="groupName" placeholder="Название группы"><button class="add" onclick="addGroup()">Создать группу</button></section>
-<section class="card no-print"><h2>📅 Посещаемость</h2><label class="muted">Дата занятия:</label><input class="date" type="date" id="lessonDate"><p class="muted">Для каждого ребёнка выбери «Б» — был, «Н» — не был. Кнопка «—» очищает отметку.</p></section>
-<section class="card"><h2>👥 Мои группы</h2><div id="groupsList"></div></section>
-<section class="card no-print"><h2>📄 Ведомость Excel</h2><p class="muted">Сформируется месячная ведомость: дети по строкам, дни 1–31 по столбцам, отметки «Б» и «Н», итоги по каждому ребёнку и сводка.</p>
-<label>Месяц:</label><input type="month" id="reportMonth">
-<div class="tools"><button onclick="exportExcel()">📊 Скачать Excel (.xlsx)</button><button onclick="exportCSV()">📄 Скачать CSV</button><button onclick="exportPDF()">🖨️ Печать / PDF</button></div>
-<p class="notice">Для создания Excel требуется подключение к интернету (загрузка библиотеки Excel). Ваши группы и отметки остаются в памяти браузера на этом устройстве.</p></section>
-<section class="card no-print"><h2>💾 Резервная копия</h2><div class="tools"><button class="gray" onclick="backupData()">Скачать копию данных</button><button class="gray" onclick="$('restoreFile').click()">Восстановить из копии</button><input id="restoreFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreData(event)"></div></section>
-</main><footer>Учёт кружков · Версия 3.0</footer>
+<section class="panel">
+<h2>📊 Общая статистика</h2>
+<div class="stats"><div class="stat"><b id="groupsCount">0</b><span>Группы</span></div><div class="stat"><b id="childrenCount">0</b><span>Дети</span></div><div class="stat"><b id="marksCount">0</b><span>Отметки</span></div></div>
+</section>
+<section class="panel">
+<h2>➕ Создать группу</h2>
+<div class="row"><input id="groupName" placeholder="Название группы"><button id="addGroup">Создать группу</button></div>
+</section>
+<section class="panel">
+<h2>📅 Посещаемость</h2>
+<div class="row"><label for="lessonDate">Дата занятия:</label><input id="lessonDate" type="date"><button id="markAll" class="secondary">Все были (Б)</button><button id="clearDay" class="secondary">Снять отметки</button></div>
+<p class="muted">Нажимай «Б» — был, «Н» — не был. Повторное нажатие снимает отметку.</p>
+</section>
+<section class="panel">
+<h2>👥 Мои группы</h2>
+<div id="groupsList"><div class="empty">Пока нет групп. Создай первую группу выше.</div></div>
+</section>
+<section class="panel">
+<h2>📤 Отчёты</h2>
+<div class="row">
+<label for="reportMonth">Месяц отчёта:</label><input id="reportMonth" type="month">
+<select id="reportGroup"><option value="all">Все группы</option></select>
+</div>
+<div class="actions">
+<button id="exportExcel">Скачать Excel (ведомость)</button>
+<button id="exportCsv" class="secondary">Скачать CSV</button>
+<button id="printPdf" class="secondary">Печать / PDF</button>
+<button id="backup" class="secondary">Резервная копия</button>
+<button id="restore" class="secondary">Восстановить копию</button>
+<input id="restoreFile" type="file" accept="application/json" class="hidden">
+</div>
+<p class="muted">Excel содержит лист «стр.1» с ведомостью и лист «стр.3» с итогами по дням.</p>
+</section>
+</main>
+<footer>Учёт кружков · Данные сохраняются на этом устройстве</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
-let groups=JSON.parse(localStorage.getItem('clubGroups')||'[]');
-const $=id=>document.getElementById(id);
-function normalizeData(){
- groups.forEach(g=>(g.children||[]).forEach(c=>{
-  c.attendance=c.attendance||{};
-  Object.keys(c.attendance).forEach(d=>{
-   let v=c.attendance[d];
-   if(v===true)c.attendance[d]='Б'; else if(v===false)c.attendance[d]='Н';
-   else if(v!=='Б'&&v!=='Н')delete c.attendance[d];
-  });
- }));
+(() => {
+'use strict';
+const STORAGE_KEY = 'clubGroups';
+const $ = id => document.getElementById(id);
+let groups = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  groups = Array.isArray(saved) ? saved : [];
+} catch(e) { groups = []; }
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(groups)); render(); }
+function id(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function dateKey(){ return $('lessonDate').value || new Date().toISOString().slice(0,10); }
+function getMark(child,date){
+  const v = child.attendance && child.attendance[date];
+  if(v === true || v === 'Б') return 'Б';
+  if(v === false || v === 'Н') return 'Н';
+  return '';
 }
-normalizeData();
-function save(){localStorage.setItem('clubGroups',JSON.stringify(groups));render();}
-function addGroup(){let name=$('groupName').value.trim();if(!name)return alert('Введите название группы');groups.push({id:Date.now(),name,children:[]});$('groupName').value='';save();}
-function editGroup(id){let g=groups.find(x=>x.id===id);let n=prompt('Новое название группы:',g.name);if(n===null)return;n=n.trim();if(!n)return alert('Название не может быть пустым');g.name=n;save();}
-function addChild(id){let input=$('childInput'+id),name=input.value.trim();if(!name)return alert('Введите имя ребёнка');groups.find(g=>g.id===id).children.push({id:Date.now()+Math.random(),name,attendance:{}});save();}
-function deleteGroup(id){if(!confirm('Удалить группу и весь её список детей?'))return;groups=groups.filter(g=>g.id!==id);save();}
-function deleteChild(gid,cid){if(!confirm('Удалить этого ребёнка?'))return;let g=groups.find(x=>x.id===gid);g.children=g.children.filter(c=>c.id!==cid);save();}
-function mark(gid,cid,value){let date=$('lessonDate').value;if(!date)return alert('Выберите дату занятия');let c=groups.find(g=>g.id===gid).children.find(x=>x.id===cid);c.attendance=c.attendance||{};if(value)c.attendance[date]=value;else delete c.attendance[date];save();}
-function markAll(gid,value){let date=$('lessonDate').value;if(!date)return alert('Выберите дату занятия');let g=groups.find(x=>x.id===gid);g.children.forEach(c=>{c.attendance=c.attendance||{};if(value)c.attendance[date]=value;else delete c.attendance[date];});save();}
+function setMark(child,date,mark){
+  child.attendance = child.attendance || {};
+  if(mark) child.attendance[date] = mark;
+  else delete child.attendance[date];
+}
+function allChildren(){ return groups.flatMap(g=>(g.children||[]).map(c=>({g,c}))); }
+
 function render(){
- let list=$('groupsList'),date=$('lessonDate').value;list.innerHTML='';let total=0,visits=0,misses=0;
- groups.forEach(g=>{
-  g.children=g.children||[];total+=g.children.length;
-  g.children.forEach(c=>{c.attendance=c.attendance||{};Object.values(c.attendance).forEach(v=>{if(v==='Б'||v===true)visits++;if(v==='Н'||v===false)misses++;});});
-  let div=document.createElement('div');div.className='group';let head=document.createElement('div');head.className='group-head';
-  let title=document.createElement('strong');title.textContent='📁 '+g.name+' ('+g.children.length+')';
-  let edit=document.createElement('button');edit.className='small gray no-print';edit.textContent='✏️ Изменить';edit.onclick=()=>editGroup(g.id);
-  let del=document.createElement('button');del.className='small delete no-print';del.textContent='Удалить группу';del.onclick=()=>deleteGroup(g.id);head.append(title,edit,del);div.append(head);
-  let tools=document.createElement('div');tools.className='tools no-print';
-  let all=document.createElement('button');all.className='small green';all.textContent='Б · Все были';all.onclick=()=>markAll(g.id,'Б');
-  let none=document.createElement('button');none.className='small red';none.textContent='Н · Все не были';none.onclick=()=>markAll(g.id,'Н');
-  let clear=document.createElement('button');clear.className='small gray';clear.textContent='Очистить день';clear.onclick=()=>markAll(g.id,'');tools.append(all,none,clear);div.append(tools);
-  let input=document.createElement('input');input.id='childInput'+g.id;input.placeholder='ФИО ребёнка';input.style.marginTop='13px';
-  let add=document.createElement('button');add.className='add no-print';add.textContent='+ Добавить ребёнка';add.onclick=()=>addChild(g.id);div.append(input,add);
-  if(!g.children.length){let e=document.createElement('p');e.className='empty';e.textContent='В этой группе пока нет детей';div.append(e);}
-  g.children.forEach(c=>{
-   let row=document.createElement('div');row.className='child';let name=document.createElement('span');name.className='child-name';name.textContent=c.name;
-   let actions=document.createElement('div');actions.className='child-actions no-print';
-   [['Б','green'],['Н','red'],['—','gray']].forEach(([v,cl])=>{let b=document.createElement('button');b.className='small '+cl+(c.attendance[date]===v?' chosen':'');b.textContent=v;b.title=v==='Б'?'Был':v==='Н'?'Не был':'Очистить';b.onclick=()=>mark(g.id,c.id,v==='—'?'':v);actions.append(b);});
-   let status=document.createElement('span');status.className='muted';status.textContent=c.attendance[date]==='Б'?'Был':c.attendance[date]==='Н'?'Не был':'Нет отметки';
-   let remove=document.createElement('button');remove.className='small delete no-print';remove.textContent='Удалить';remove.onclick=()=>deleteChild(g.id,c.id);
-   row.append(name,actions,status,remove);div.append(row);
-  });list.append(div);
- });
- if(!groups.length)list.innerHTML='<div class="empty">Создай первую группу!</div>';
- $('groupsCount').textContent=groups.length;$('childrenCount').textContent=total;$('visitsCount').textContent=visits;$('missesCount').textContent=misses;
+  $('groupsCount').textContent = groups.length;
+  $('childrenCount').textContent = allChildren().length;
+  $('marksCount').textContent = allChildren().reduce((n,x)=>n+Object.keys(x.c.attendance||{}).length,0);
+  const selected = $('reportGroup').value || 'all';
+  $('reportGroup').innerHTML = '<option value="all">Все группы</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+  $('reportGroup').value = groups.some(g=>g.id===selected) ? selected : 'all';
+  const date = dateKey();
+  if(!groups.length){ $('groupsList').innerHTML='<div class="empty">Пока нет групп. Создай первую группу выше.</div>'; return; }
+  $('groupsList').innerHTML = groups.map(g=>`
+    <div class="group" data-group="${esc(g.id)}">
+      <div class="group-head"><h3>${esc(g.name)} <span class="muted">(${(g.children||[]).length} детей)</span></h3>
+      <div class="row"><button class="secondary addChild">Добавить ребёнка</button><button class="secondary renameGroup">Переименовать</button><button class="danger deleteGroup">Удалить</button></div></div>
+      <div class="children">${(g.children||[]).length ? g.children.map(c=>{
+        const m=getMark(c,date);
+        return `<div class="child" data-child="${esc(c.id)}"><span class="child-name">${esc(c.name)}</span><button class="mark ${m==='Б'?'present':''}" data-mark="Б">${m==='Б'?'Б ✓':'Б'}</button><button class="mark ${m==='Н'?'absent':''}" data-mark="Н">${m==='Н'?'Н ✓':'Н'}</button><button class="danger secondary deleteChild">×</button></div>`;
+      }).join('') : '<div class="empty">В этой группе пока нет детей.</div>'}</div>
+    </div>`).join('');
 }
-function monthInfo(){let val=$('reportMonth').value;if(!val){alert('Выберите месяц');return null;}let [y,m]=val.split('-').map(Number);return {y,m,days:new Date(y,m,0).getDate()};}
-function safeSheetName(s){return String(s).replace(/[\\/?*\[\]:]/g,' ').slice(0,31)||'Группа';}
-function buildWorkbook(){
- let info=monthInfo();if(!info)return null;
- if(typeof XLSX==='undefined'){alert('Не удалось загрузить библиотеку Excel. Проверьте интернет и обновите страницу.');return null;}
- let wb=XLSX.utils.book_new(),rows=[['ВЕДОМОСТЬ УЧЁТА ПОСЕЩАЕМОСТИ ДЕТЕЙ'],['Месяц:',String(info.m).padStart(2,'0')+'.'+info.y],['Группа','Ф.И. ребёнка',...Array.from({length:31},(_,i)=>i+1),'Был (Б)','Не был (Н)','Всего отметок']];
- let summary=[['СВОДНАЯ ВЕДОМОСТЬ'],['Группа','Количество детей','Был (Б)','Не был (Н)']];
- groups.forEach(g=>{
-  let countB=0,countN=0;
-  g.children.forEach(c=>{
-   let b=0,n=0,days=[];
-   for(let d=1;d<=31;d++){
-    let date=info.y+'-'+String(info.m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    let v=d<=info.days?(c.attendance||{})[date]||'':'';
-    if(v==='Б')b++;if(v==='Н')n++;days.push(v);
-   }
-   countB+=b;countN+=n;
-   rows.push([g.name,c.name,...days,b,n,b+n]);
+$('addGroup').addEventListener('click',()=>{
+  const name=$('groupName').value.trim();
+  if(!name){alert('Введите название группы');$('groupName').focus();return;}
+  groups.push({id:id(),name,children:[]});$('groupName').value='';save();
+});
+$('groupName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addGroup').click();});
+$('lessonDate').value=new Date().toISOString().slice(0,10);
+$('reportMonth').value=new Date().toISOString().slice(0,7);
+$('lessonDate').addEventListener('change',render);
+$('reportGroup').addEventListener('change',()=>{});
+$('groupsList').addEventListener('click',e=>{
+  const box=e.target.closest('.group'); if(!box)return;
+  const g=groups.find(x=>x.id===box.dataset.group); if(!g)return;
+  if(e.target.classList.contains('addChild')){
+    const name=prompt('Введите ФИО ребёнка:'); if(name&&name.trim()){g.children=g.children||[];g.children.push({id:id(),name:name.trim(),attendance:{}});save();}
+  } else if(e.target.classList.contains('renameGroup')){
+    const name=prompt('Новое название группы:',g.name);if(name&&name.trim()){g.name=name.trim();save();}
+  } else if(e.target.classList.contains('deleteGroup')){
+    if(confirm('Удалить группу вместе со списком детей?')){groups=groups.filter(x=>x.id!==g.id);save();}
+  } else {
+    const childBox=e.target.closest('.child'); if(!childBox)return;
+    const c=(g.children||[]).find(x=>x.id===childBox.dataset.child);if(!c)return;
+    if(e.target.classList.contains('deleteChild')){
+      if(confirm('Удалить ребёнка?')){g.children=g.children.filter(x=>x.id!==c.id);save();}
+    } else if(e.target.dataset.mark){
+      const d=dateKey(), current=getMark(c,d), next=current===e.target.dataset.mark?'':e.target.dataset.mark;
+      setMark(c,d,next);save();
+    }
+  }
+});
+$('markAll').addEventListener('click',()=>{const d=dateKey();allChildren().forEach(x=>setMark(x.c,d,'Б'));save();});
+$('clearDay').addEventListener('click',()=>{const d=dateKey();allChildren().forEach(x=>setMark(x.c,d,''));save();});
+
+function monthData(){
+  const month=$('reportMonth').value || new Date().toISOString().slice(0,7);
+  const [y,m]=month.split('-').map(Number), days=new Date(y,m,0).getDate();
+  const filter=$('reportGroup').value;
+  const chosen=groups.filter(g=>filter==='all'||g.id===filter);
+  return {month,y,m,days,chosen,rows:chosen.flatMap(g=>(g.children||[]).map(c=>({group:g.name,child:c})))};
+}
+function styleCell(cell,opts={}){
+  cell.font={name:'Arial',size:opts.size||9,bold:!!opts.bold,italic:!!opts.italic};
+  cell.alignment={horizontal:opts.align||'center',vertical:'middle',wrapText:true,textRotation:opts.rotation||0};
+  if(opts.fill)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:opts.fill}};
+  cell.border={top:{style:'thin',color:{argb:'FF555555'}},left:{style:'thin',color:{argb:'FF555555'}},bottom:{style:'thin',color:{argb:'FF555555'}},right:{style:'thin',color:{argb:'FF555555'}}};
+}
+let activeSheet=null;
+function setVal(a,b,c,d){let ws,addr,value,opts;if(typeof a==='string'){ws=activeSheet;addr=a;value=b;opts=c||{};}else{ws=a;addr=b;value=c;opts=d||{};}const cell=ws.getCell(addr);cell.value=value;styleCell(cell,opts);return cell;}
+function dateTitle(month){const [y,m]=month.split('-').map(Number);return String(m).padStart(2,'0')+'.'+y;}
+async function exportExcel(){
+  if(!window.ExcelJS){alert('Не загрузился модуль Excel. Проверь интернет и повтори.');return;}
+  const d=monthData(), wb=new ExcelJS.Workbook();wb.creator='Учёт кружков';wb.created=new Date();
+  const ws=wb.addWorksheet('стр.1',{views:[{state:'frozen',ySplit:10,xSplit:2}]});activeSheet=ws;
+  const last=2+d.days+3;
+  ws.columns=[{width:7},{width:31},...Array.from({length:d.days},()=>({width:4.2})),{width:12},{width:12},{width:14}];
+  ws.mergeCells(1,1,1,last);setVal(ws.getCell(1,1).address,'ТАБЕЛЬ УЧЁТА ПОСЕЩАЕМОСТИ ДЕТЕЙ',{bold:true,size:14});
+  ws.mergeCells(2,1,2,2);setVal(ws.getCell(2,1).address,'Месяц: '+dateTitle(d.month),{bold:true,align:'left'});
+  ws.mergeCells(3,1,3,2);setVal(ws.getCell(3,1).address,'Учреждение: МБДОУ детский сад № 31 г. Пензы',{align:'left'});
+  ws.mergeCells(4,1,4,2);setVal(ws.getCell(4,1).address,'Структурное подразделение: детский сад',{align:'left'});
+  ws.mergeCells(5,1,5,2);setVal(ws.getCell(5,1).address,'Вид расчёта: родительская плата',{align:'left'});
+  ws.mergeCells(6,1,6,2);setVal(ws.getCell(6,1).address,'Режим работы: понедельник — пятница',{align:'left'});
+  ws.mergeCells(7,1,7,last);setVal(ws.getCell(7,1).address,'Группа: '+(d.chosen.length===1?d.chosen[0].name:'Все группы'),{bold:true});
+  ws.mergeCells(8,1,9,1);setVal('A8','№',{bold:true});
+  ws.mergeCells(8,2,9,2);setVal('B8','Ф.И. ребёнка',{bold:true});
+  ws.mergeCells(8,3,8,2+d.days);setVal('C8','Дни посещения',{bold:true});
+  for(let day=1;day<=d.days;day++)setVal(ws.getCell(9,2+day).address,day,{bold:true});
+  const c1=3+d.days,c2=c1+1,c3=c2+1;
+  ws.mergeCells(8,c1,9,c1);setVal(ws.getCell(8,c1).address,'Был (Б)',{bold:true});
+  ws.mergeCells(8,c2,9,c2);setVal(ws.getCell(8,c2).address,'Не был (Н)',{bold:true});
+  ws.mergeCells(8,c3,9,c3);setVal(ws.getCell(8,c3).address,'Всего отметок',{bold:true});
+  let row=10;
+  d.rows.forEach((item,i)=>{
+    setVal(ws.getCell(row,1).address,i+1,{align:'center'});
+    setVal(ws.getCell(row,2).address,item.child.name,{align:'left'});
+    let yes=0,no=0;
+    for(let day=1;day<=d.days;day++){
+      const key=d.month+'-'+String(day).padStart(2,'0'), mark=getMark(item.child,key);
+      if(mark==='Б')yes++;if(mark==='Н')no++;
+      setVal(ws.getCell(row,2+day).address,mark);
+    }
+    setVal(ws.getCell(row,c1).address,yes);setVal(ws.getCell(row,c2).address,no);setVal(ws.getCell(row,c3).address,yes+no);
+    row++;
   });
-  summary.push([g.name,g.children.length,countB,countN]);
- });
- rows.push([],['ИТОГО ПО ДНЯМ','',...Array.from({length:31},(_,i)=>i+1<=info.days?groups.reduce((sum,g)=>sum+g.children.filter(c=>(c.attendance||{})[info.y+'-'+String(info.m).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')]==='Б').length,0):'')]);
- let ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:22},{wch:28},...Array(31).fill({wch:4}),{wch:12},{wch:12},{wch:14}];
- ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:rows[2].length-1}}];ws['!freeze']={xSplit:2,ySplit:3};
- XLSX.utils.book_append_sheet(wb,ws,'стр.1');
- let ws2=XLSX.utils.aoa_to_sheet(summary);ws2['!cols']=[{wch:28},{wch:18},{wch:14},{wch:14}];ws2['!merges']=[{s:{r:0,c:0},e:{r:0,c:3}}];XLSX.utils.book_append_sheet(wb,ws2,'стр.3');
- return {wb,info};
+  const totalRow=row+1;ws.mergeCells(totalRow,1,totalRow,2);setVal(ws.getCell(totalRow,1).address,'ИТОГО ПО ДНЯМ',{bold:true,align:'left'});
+  for(let day=1;day<=d.days;day++){
+    const key=d.month+'-'+String(day).padStart(2,'0');
+    const count=d.rows.filter(x=>getMark(x.child,key)==='Б').length;
+    setVal(ws.getCell(totalRow,2+day).address,count);
+  }
+  ws.getRow(1).height=25;for(let r=2;r<=9;r++)ws.getRow(r).height=r>=8?28:20;
+  for(let r=10;r<row;r++)ws.getRow(r).height=20;
+  ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:9',margins:{left:.2,right:.2,top:.35,bottom:.35,header:.1,footer:.1}};
+  ws.getColumn(1).alignment={horizontal:'center',vertical:'middle'};
+  const sum=wb.addWorksheet('стр.3');activeSheet=sum;
+  sum.columns=[{width:25},...Array.from({length:d.days},()=>({width:4.2})),{width:12}];
+  sum.mergeCells(1,1,1,d.days+2);setVal(sum.getCell(1,1).address,'ТАБЕЛЬ УЧЁТА ПОСЕЩАЕМОСТИ ДЕТЕЙ — ИТОГИ',{bold:true,size:13});
+  sum.mergeCells(2,1,2,d.days+2);setVal(sum.getCell(2,1).address,'за '+dateTitle(d.month),{bold:true});
+  setVal('A4','Показатель',{bold:true});
+  for(let day=1;day<=d.days;day++)setVal(sum.getCell(4,day+1).address,day,{bold:true});
+  setVal(sum.getCell(4,d.days+2).address,'Всего',{bold:true});
+  const categories=[['по списку',()=>d.rows.length],['присутствуют',key=>d.rows.filter(x=>getMark(x.child,key)==='Б').length],['отсутствуют',key=>d.rows.filter(x=>getMark(x.child,key)==='Н').length],['по болезни',()=>0],['прочее',()=>0],['отпуск',()=>0]];
+  categories.forEach((cat,i)=>{
+    const r=5+i;setVal(sum.getCell(r,1).address,cat[0],{bold:true,align:'left'});
+    let total=0;
+    for(let day=1;day<=d.days;day++){
+      const key=d.month+'-'+String(day).padStart(2,'0');
+      const value=cat[0]==='по списку'?d.rows.length:cat[1](key);
+      setVal(sum.getCell(r,day+1).address,value);if(cat[0]!=='по списку')total+=value;
+    }
+    setVal(sum.getCell(r,d.days+2).address,cat[0]==='по списку'?d.rows.length:total,{bold:true});
+  });
+  sum.mergeCells(13,1,13,d.days+2);setVal('A13','Ответственный: ____________________________     Подпись: ____________________',{align:'left'});
+  sum.mergeCells(14,1,14,d.days+2);setVal('A14','Дата: ____________________',{align:'left'});
+  sum.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.2,right:.2,top:.35,bottom:.35}};
+  const buffer=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Ведомость_'+d.month+'.xlsx';a.click();URL.revokeObjectURL(url);
 }
-function exportExcel(){let result=buildWorkbook();if(!result)return;XLSX.writeFile(result.wb,'Vedomost_'+result.info.y+'_'+String(result.info.m).padStart(2,'0')+'.xlsx');}
-function exportCSV(){let info=monthInfo();if(!info)return;let data=[['Группа','ФИО',...Array.from({length:info.days},(_,i)=>i+1),'Был','Не был']];groups.forEach(g=>g.children.forEach(c=>{let b=0,n=0,a=[];for(let d=1;d<=info.days;d++){let date=info.y+'-'+String(info.m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),v=(c.attendance||{})[date]||'';a.push(v);if(v==='Б')b++;if(v==='Н')n++;}data.push([g.name,c.name,...a,b,n]);}));let csv='\uFEFF'+data.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');downloadBlob(csv,'vedomost.csv','text/csv;charset=utf-8;');}
-function downloadBlob(data,name,type){let blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function exportPDF(){let info=monthInfo();if(!info)return;let w=window.open('','_blank');if(!w)return alert('Разрешите всплывающие окна');let html='<h2>Ведомость посещаемости за '+String(info.m).padStart(2,'0')+'.'+info.y+'</h2><table><tr><th>Группа</th><th>ФИО</th>'+Array.from({length:info.days},(_,i)=>'<th>'+(i+1)+'</th>').join('')+'<th>Б</th><th>Н</th></tr>';groups.forEach(g=>g.children.forEach(c=>{let b=0,n=0;html+='<tr><td>'+escapeHTML(g.name)+'</td><td>'+escapeHTML(c.name)+'</td>';for(let d=1;d<=info.days;d++){let date=info.y+'-'+String(info.m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),v=(c.attendance||{})[date]||'';if(v==='Б')b++;if(v==='Н')n++;html+='<td>'+v+'</td>';}html+='<td>'+b+'</td><td>'+n+'</td></tr>';}));html+='</table>';w.document.write('<html><head><meta charset="UTF-8"><style>body{font:10px Arial}h2{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:3px;text-align:center}td:nth-child(1),td:nth-child(2){text-align:left}@media print{@page{size:landscape}}</style></head><body>'+html+'<script>onload=()=>print()<\/script></body></html>');w.document.close();}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function backupData(){downloadBlob(JSON.stringify(groups,null,2),'uchet-kruzhkov-backup.json','application/json');}
-function restoreData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();if(!confirm('Заменить текущие данные данными из копии?'))return;groups=data;normalizeData();save();alert('Данные восстановлены');}catch(err){alert('Не удалось прочитать файл копии');}};r.readAsText(f);e.target.value='';}
-$('lessonDate').value=new Date().toLocaleDateString('en-CA');$('reportMonth').value=new Date().toISOString().slice(0,7);$('lessonDate').addEventListener('change',render);
+$('exportExcel').addEventListener('click',()=>exportExcel().catch(e=>{console.error(e);alert('Не удалось создать Excel. Проверь интернет и попробуй ещё раз.');}));
+$('exportCsv').addEventListener('click',()=>{
+  const d=monthData(),lines=[['№','ФИО',...Array.from({length:d.days},(_,i)=>i+1),'Был','Не был','Всего']];
+  d.rows.forEach((x,i)=>{let b=0,n=0;const marks=[];for(let day=1;day<=d.days;day++){const m=getMark(x.child,d.month+'-'+String(day).padStart(2,'0'));marks.push(m);if(m==='Б')b++;if(m==='Н')n++;}lines.push([i+1,x.child.name,...marks,b,n,b+n]);});
+  const csv='\uFEFF'+lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'Ведомость_'+d.month+'.csv');
+});
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+$('printPdf').addEventListener('click',()=>{
+  const d=monthData(),w=window.open('','_blank');if(!w){alert('Разреши всплывающие окна для печати.');return;}
+  let html=`<html><head><meta charset="utf-8"><title>Ведомость</title><style>body{font:10px Arial}h2{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:4px;text-align:center}td:nth-child(2){text-align:left}@page{size:landscape;margin:8mm}</style></head><body><h2>ТАБЕЛЬ УЧЁТА ПОСЕЩАЕМОСТИ ДЕТЕЙ</h2><p>Месяц: ${esc(dateTitle(d.month))}　Группа: ${esc(d.chosen.map(g=>g.name).join(', ')||'Все группы')}</p><table><tr><th>№</th><th>Ф.И. ребёнка</th>${Array.from({length:d.days},(_,i)=>`<th>${i+1}</th>`).join('')}<th>Был</th><th>Не был</th><th>Всего</th></tr>`;
+  d.rows.forEach((x,i)=>{let b=0,n=0;let cells='';for(let day=1;day<=d.days;day++){const m=getMark(x.child,d.month+'-'+String(day).padStart(2,'0'));if(m==='Б')b++;if(m==='Н')n++;cells+=`<td>${m}</td>`;}html+=`<tr><td>${i+1}</td><td>${esc(x.child.name)}</td>${cells}<td>${b}</td><td>${n}</td><td>${b+n}</td></tr>`;});
+  w.document.write(html+'</table><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
+});
+$('backup').addEventListener('click',()=>download(new Blob([JSON.stringify(groups,null,2)],{type:'application/json'}),'uchet-kruzhkov-backup.json'));
+$('restore').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw new Error();if(confirm('Заменить текущие группы данными из копии?')){groups=data;save();}}
+  catch(err){alert('Не удалось прочитать файл резервной копии.');}
+  e.target.value='';
+});
 render();
+})();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-</body></html>
+</body>
+</html>
