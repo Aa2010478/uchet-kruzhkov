@@ -108,7 +108,7 @@ function buildWorkbook(){
   });
   summary.push([g.name,g.children.length,countB,countN]);
  });
- rows.push([],['ИТОГО ПО ДНЯМ','',...Array.from({length:31},(_,i)=>i+1<=info.days?groups.reduce((sum,g)=>sum+g.children.filter(c=>(c.attendance||{})[info.y+'-'+String(info.m).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')]==='Б').length:0):'')]);
+ rows.push([],['ИТОГО ПО ДНЯМ','',...Array.from({length:31},(_,i)=>i+1<=info.days?groups.reduce((sum,g)=>sum+g.children.filter(c=>(c.attendance||{})[info.y+'-'+String(info.m).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')]==='Б').length,0):'')]);
  let ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:22},{wch:28},...Array(31).fill({wch:4}),{wch:12},{wch:12},{wch:14}];
  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:rows[2].length-1}}];ws['!freeze']={xSplit:2,ySplit:3};
  XLSX.utils.book_append_sheet(wb,ws,'стр.1');
